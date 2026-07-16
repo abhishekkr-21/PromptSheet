@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PromptSheet — AI Image Gallery</title>
+<link rel="stylesheet" href="style.css">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-storage-compat.js"></script>
+</head>
+<body>
+<div id="appContent" class="app-content">
+<header>
+  <div class="eyebrow">Contact Sheet · Prompt Archive</div>
+  <h1>PromptSheet</h1>
+  <h4>🚀Prompt Gallery
+Designed & Developed by
+Abhishek Kumar Pandey</h4>
+<h5>Frontend Developer • AI Prompt Creator</h5>
+  <h5>@amn-avishek</h5>
+  <div class="social-links">
+    <a href="https://www.instagram.com/amn_avishek?igsh=N29zcHBkM2pydXdv" target="_blank" rel="noopener" title="Instagram" aria-label="Instagram">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1"/></svg>
+    </a>
+    <a href="https://github.com/abhishekkr-21" target="_blank" rel="noopener" title="GitHub" aria-label="GitHub">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5a12 12 0 0 0-3.79 23.4c.6.1.82-.26.82-.58v-2.02c-3.34.73-4.04-1.6-4.04-1.6-.55-1.4-1.34-1.77-1.34-1.77-1.1-.75.08-.73.08-.73 1.2.09 1.84 1.24 1.84 1.24 1.08 1.84 2.83 1.31 3.52 1 .1-.78.42-1.31.76-1.61-2.66-.3-5.47-1.34-5.47-5.93 0-1.31.47-2.38 1.24-3.22-.13-.3-.54-1.52.12-3.18 0 0 1.01-.32 3.3 1.23a11.5 11.5 0 0 1 6 0c2.29-1.55 3.3-1.23 3.3-1.23.66 1.66.25 2.88.12 3.18.77.84 1.24 1.91 1.24 3.22 0 4.6-2.81 5.62-5.49 5.92.43.37.81 1.1.81 2.22v3.29c0 .32.22.69.83.58A12 12 0 0 0 12 .5z"/></svg>
+    </a>
+    <a href="https://www.linkedin.com/in/abhishek-kumar-00a2992b4/" target="_blank" rel="noopener" title="LinkedIn" aria-label="LinkedIn">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.86 0-2.14 1.45-2.14 2.94v5.67H9.34V9h3.42v1.56h.05c.48-.9 1.64-1.85 3.38-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.07 2.07 0 1 1 0-4.13 2.07 2.07 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45z"/></svg>
+    </a>
+    <a href="https://x.com/AbhishekKr71" target="_blank" rel="noopener" title="X" aria-label="X">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M18.9 2H22l-7.6 8.7L23.3 22h-7.1l-5.5-7.2L4.3 22H1.2l8.1-9.3L1 2h7.3l5 6.6L18.9 2zm-1.2 18h1.7L7.4 4h-1.8l12.1 16z"/></svg>
+    </a>
+  </div>
+  <p>Har frame ek generated image hai — click karke uska poora prompt, style aur settings dekhein. Recipe copy karke apni khud ki image banayein.</p>
+  <div class="toolbar" id="toolbar"></div>
+
+  <div class="auth-bar">
+    <div class="user-chip" id="userChip">
+      <div class="avatar" id="userAvatar">?</div>
+      <span id="userName">—</span>
+      <button id="uploadFromChipBtn">Upload</button>
+      <button id="logoutBtn">Logout</button>
+    </div>
+  </div>
+</header>
+
+<div class="gen-panel">
+  <div class="gen-label">Generate New Frame</div>
+  <div class="gen-row">
+    <textarea id="genPrompt" placeholder="Apna prompt likhein, jaise: a cozy cabin in snowy mountains at night, warm glowing windows, cinematic lighting"></textarea>
+    <select id="genRatio">
+      <option value="768x1024">Portrait (3:4)</option>
+      <option value="1024x1024" selected>Square (1:1)</option>
+      <option value="1024x768">Landscape (4:3)</option>
+      <option value="1280x720">Wide (16:9)</option>
+    </select>
+    <button id="genBtn">Generate</button>
+  </div>
+  <div class="gen-hint">Free public AI model (Pollinations) use ho raha hai — koi API key nahi chahiye. Generate hone me 5–15 second lag sakte hain.</div>
+</div>
+
+<main>
+  <div class="grid" id="grid"></div>
+</main>
+
+<footer>©amn-avishek PromptSheet — 2026 • Designed & Developed with ❤️
+</div>
+<div class="auth-overlay gate-overlay open" id="authOverlay">
+  <div class="auth-box">
+    <h5>@amn-avishek</h5>
+    <div id="authBoxMain">
+    <h3 id="authTitle">PromptSheet me login karein</h3>
+    <div class="auth-sub">Gallery dekhne ke liye pehle account se login/signup karna zaroori hai</div>
+
+    <div class="auth-tabs">
+      <div class="auth-tab active" id="tabLogin">Login</div>
+      <div class="auth-tab" id="tabSignup">Sign up</div>
+    </div>
+
+    <input class="auth-field" id="authEmail" type="email" placeholder="Email">
+    <input class="auth-field" id="authPass" type="password" placeholder="Password">
+    <div class="auth-hint" id="authHint"></div>
+    <div class="auth-error" id="authError"></div>
+    <button class="auth-submit" id="authSubmit">Login</button>
+
+    <div class="auth-divider">ya</div>
+    <button class="btn-google" id="googleBtn">
+      <svg width="16" height="16" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.9 32.6 29.4 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.1 8 3l6-6C34.4 5.1 29.5 3 24 3 12.4 3 3 12.4 3 24s9.4 21 21 21 21-9.4 21-21c0-1.2-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.6 15.9 18.9 13 24 13c3.1 0 5.8 1.1 8 3l6-6C34.4 6.1 29.5 4 24 4 16.3 4 9.6 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.3 0 10.1-2 13.7-5.4l-6.3-5.3C29.4 35.1 26.8 36 24 36c-5.3 0-9.8-3.4-11.4-8.1l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-1 2.9-3 5.3-5.6 6.9l6.3 5.3C39.9 37.2 44 31.4 44 24c0-1.2-.1-2.4-.4-3.5z"/></svg>
+      Google se continue karein
+    </button>
+    <div class="auth-error" id="authConfigWarning" style="margin-top:12px;"></div>
+    </div>
+
+    <div class="verify-banner" id="verifyBanner">
+      Aapka account ban gaya hai, lekin email abhi <b>verify</b> nahi hui.<br>
+      Apna inbox check karein aur verification link pe click karein, phir wapas yahan aayein.
+      <br>
+      <button id="resendVerifyBtn">Verification email dobara bhejein</button>
+      <button id="verifyLogoutBtn" style="margin-left:8px; background:transparent; color:#5a4a1e; border:1px solid #e0c58a;">Alag account se login karein</button>
+    </div>
+  </div>
+</div>
+<div class="auth-overlay" id="uploadOverlay">
+  <div class="auth-box upload-box">
+    <button class="close-x" id="uploadClose">✕</button>
+    <h3>Apni image upload karein</h3>
+    <div class="auth-sub">Image + uska prompt daalein, sabko gallery me dikhega</div>
+
+    <div class="upload-drop" id="uploadDrop">
+      <span id="uploadDropText">Click karke image chunein</span>
+      <div><img id="uploadPreview" class="upload-preview" style="display:none;"></div>
+    </div>
+    <input type="file" id="uploadFile" accept="image/*" style="display:none;">
+    <div class="auto-prompt-status" id="autoPromptStatus"></div>
+
+    <select class="upload-select" id="uploadCategory">
+      <option value="" disabled selected>Category chunein (jaise Cinematic, Fantasy…)</option>
+    </select>
+
+    <textarea class="auth-field" id="uploadPromptInput" rows="3" placeholder="Is image ka prompt yahan likhein…" style="resize:vertical;"></textarea>
+    <div class="auth-error" id="uploadError"></div>
+    <button class="auth-submit" id="uploadSubmit">Upload karein</button>
+  </div>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="lightbox">
+    <div class="lb-image">
+      <div class="close-x" id="closeBtn">✕</div>
+      <img id="lbImg" src="" alt="">
+    </div>
+    <div class="lb-panel">
+      <div class="lb-eyebrow" id="lbFrame">Frame 001</div>
+      <div class="lb-title" id="lbTitle">Untitled</div>
+      <div class="lb-creator" id="lbCreator"></div>
+
+      <div class="lb-label">Prompt</div>
+      <div class="lb-prompt" id="lbPrompt"></div>
+      <div class="copied-msg" id="copiedMsg">✓ Prompt copied to clipboard</div>
+
+      <div class="lb-social" id="lbSocial">
+        <button class="social-btn" id="likeBtn"><span class="ic">❤</span> <span id="likeCount">0</span></button>
+        <button class="social-btn" id="commentToggleBtn"><span class="ic">💬</span> <span id="commentCount">0</span> comments</button>
+      </div>
+      <div class="comment-section" id="commentSection" style="display:none;">
+        <div class="comment-list" id="commentList"></div>
+        <div class="comment-input-row">
+          <input type="text" id="commentInput" placeholder="Comment likhein…">
+          <button id="commentSubmit">Post</button>
+        </div>
+        <div class="comment-login-hint" id="commentLoginHint">Comment karne ke liye login zaroori hai</div>
+      </div>
+
+      <div class="lb-meta">
+        <div><b id="lbModel">—</b>Model</div>
+        <div><b id="lbRatio">—</b>Aspect Ratio</div>
+        <div><b id="lbStyle">—</b>Style Tag</div>
+      </div>
+
+      <div class="lb-actions">
+        <button class="btn" id="copyBtn">Copy Prompt</button>
+        <button class="btn" id="lbDownloadBtn">Download Image</button>
+        <button class="btn danger" id="lbDeleteBtn" style="display:none;">Delete Image</button>
+        <button class="btn ghost" id="closeBtn2">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+</body>
+<script src="app.js"></script>
+</html>
